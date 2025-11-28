@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دردشة أونلاين</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* صفحة تسجيل الدخول */
+        .login-container {
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 400px;
+            max-width: 90%;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-container h1 {
+            color: #333;
+            margin-bottom: 1.5rem;
+            font-size: 2rem;
+        }
+
+        .login-container .avatar-selection {
+            margin-bottom: 1.5rem;
+        }
+
+        .login-container .avatar-options {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .login-container .avatar-option {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .login-container .avatar-option:hover {
+            transform: scale(1.1);
+        }
+
+        .login-container .avatar-option.selected {
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.5);
+        }
+
+        .login-container .form-group {
+            margin-bottom: 1.5rem;
+            text-align: right;
+        }
+
+        .login-container .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .login-container .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .login-container .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .login-container .login-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .login-container .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* صفحة الدردشة */
+        .chat-container {
+            display: none;
+            width: 90%;
+            max-width: 800px;
+            height: 80vh;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-header .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        .chat-header .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .chat-header .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            display: flex;
+            gap: 10px;
+            max-width: 70%;
+            animation: messagePop 0.3s ease;
+        }
+
+        @keyframes messagePop {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .message.own {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .message-content {
+            background-color: #f1f1f1;
+            padding: 12px 15px;
+            border-radius: 15px;
+            position: relative;
+        }
+
+        .message.own .message-content {
+            background-color: #667eea;
+            color: white;
+        }
+
+        .message-info {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .message.own .message-info {
+            color: rgba(255, 255, 255, 0.7);
+            text-align: left;
+        }
+
+        .chat-input-container {
+            padding: 15px;
+            background-color: #f8f8f8;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background-color: white;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .online-users {
+            position: absolute;
+            left: 20px;
+            top: 80px;
+            width: 200px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .online-users h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .online-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .online-user-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+        }
+
+        .online-user-name {
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            background-color: #4CAF50;
+            border-radius: 50%;
+            margin-left: auto;
+        }
+
+        /* إشعارات */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: none;
+            animation: slideIn 0.3s ease;
+            z-index: 1000;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        .notification.success {
+            border-right: 4px solid #4CAF50;
+        }
+
+        .notification.error {
+            border-right: 4px solid #f44336;
+        }
+
+        .notification.info {
+            border-right: 4px solid #2196F3;
+        }
+
+        /* استجابة للشاشات الصغيرة */
+        @media (max-width: 768px) {
+            .online-users {
+                display: none;
+            }
+            
+            .message {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- صفحة تسجيل الدخول -->
+    <div class="login-container" id="loginPage">
+        <h1>دردشة أونلاين</h1>
+        
+        <div class="avatar-selection">
+            <label>اختر صورتك الشخصية:</label>
+            <div class="avatar-options">
+                <img src="https://picsum.photos/seed/avatar1/60/60.jpg" class="avatar-option" data-avatar="https://picsum.photos/seed/avatar1/60/60.jpg" alt="Avatar 1">
+                <img src="https://picsum.photos/seed/avatar2/60/60.jpg" class="avatar-option" data-avatar="https://picsum.photos/seed/avatar2/60/60.jpg" alt="Avatar 2">
+                <img src="https://picsum.photos/seed/avatar3/60/60.jpg" class="avatar-option" data-avatar="https://picsum.photos/seed/avatar3/60/60.jpg" alt="Avatar 3">
+                <img src="https://picsum.photos/seed/avatar4/60/60.jpg" class="avatar-option" data-avatar="https://picsum.photos/seed/avatar4/60/60.jpg" alt="Avatar 4">
+                <img src="https://picsum.photos/seed/avatar5/60/60.jpg" class="avatar-option" data-avatar="https://picsum.photos/seed/avatar5/60/60.jpg" alt="Avatar 5">
+                <img src="https://picsum.photos/seed/avatar6/60/60.jpg" class="avatar-option" data-avatar="https://picsum.photos/seed/avatar6/60/60.jpg" alt="Avatar 6">
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="username">اسم المستخدم:</label>
+            <input type="text" id="username" placeholder="أدخل اسمك">
+        </div>
+        
+        <button class="login-btn" id="loginBtn">دخول</button>
+    </div>
+
+    <!-- صفحة الدردشة -->
+    <div class="chat-container" id="chatPage">
+        <div class="chat-header">
+            <div class="user-info">
+                <img src="" alt="User Avatar" class="user-avatar" id="userAvatar">
+                <span id="usernameDisplay"></span>
+            </div>
+            <button class="logout-btn" id="logoutBtn">تسجيل خروج</button>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <!-- ستظهر الرسائل هنا -->
+        </div>
+        
+        <div class="chat-input-container">
+            <input type="text" class="chat-input" id="messageInput" placeholder="اكتب رسالتك...">
+            <button class="send-btn" id="sendBtn">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- قائمة المستخدمين المتصلين -->
+    <div class="online-users" id="onlineUsers" style="display: none;">
+        <h3>المستخدمون المتصلون</h3>
+        <div id="onlineUsersList">
+            <!-- ستظهر قائمة المستخدمين هنا -->
+        </div>
+    </div>
+
+    <!-- إشعارات -->
+    <div class="notification" id="notification"></div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+
+    <script>
+        // إعداد Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyCSZh5rKmpGeF8jEg1oJMME4rN9ftTr3VY",
+            authDomain: "chatsam333-b049e.firebaseapp.com",
+            databaseURL: "https://chatsam333-b049e-default-rtdb.firebaseio.com",
+            projectId: "chatsam333-b049e",
+            storageBucket: "chatsam333-b049e.firebasestorage.app",
+            messagingSenderId: "109894176505",
+            appId: "1:109894176505:web:996c6082fd7b6cac615c28",
+            measurementId: "G-CSGMQWP22Y"
+        };
+
+        // تهيئة Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // متغيرات التطبيق
+        let currentUser = null;
+        let selectedAvatar = null;
+
+        // عناصر DOM
+        const loginPage = document.getElementById('loginPage');
+        const chatPage = document.getElementById('chatPage');
+        const onlineUsers = document.getElementById('onlineUsers');
+        const loginBtn = document.getElementById('loginBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const sendBtn = document.getElementById('sendBtn');
+        const messageInput = document.getElementById('messageInput');
+        const chatMessages = document.getElementById('chatMessages');
+        const usernameInput = document.getElementById('username');
+        const usernameDisplay = document.getElementById('usernameDisplay');
+        const userAvatar = document.getElementById('userAvatar');
+        const avatarOptions = document.querySelectorAll('.avatar-option');
+        const onlineUsersList = document.getElementById('onlineUsersList');
+        const notification = document.getElementById('notification');
+
+        // اختيار الصورة الرمزية
+        avatarOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                avatarOptions.forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedAvatar = this.getAttribute('data-avatar');
+            });
+        });
+
+        // تسجيل الدخول
+        loginBtn.addEventListener('click', function() {
+            const username = usernameInput.value.trim();
+            
+            if (!username) {
+                showNotification('الرجاء إدخال اسم المستخدم', 'error');
+                return;
+            }
+            
+            if (!selectedAvatar) {
+                showNotification('الرجاء اختيار صورة شخصية', 'error');
+                return;
+            }
+            
+            currentUser = {
+                id: Date.now().toString(),
+                username: username,
+                avatar: selectedAvatar
+            };
+            
+            // حفظ المستخدم في قاعدة البيانات
+            database.ref('users/' + currentUser.id).set(currentUser);
+            
+            // عرض صفحة الدردشة
+            showChatPage();
+            
+            // تحميل الرسائل السابقة
+            loadMessages();
+            
+            // تحديث قائمة المستخدمين المتصلين
+            updateOnlineUsers();
+            
+            showNotification('تم تسجيل الدخول بنجاح', 'success');
+        });
+
+        // تسجيل الخروج
+        logoutBtn.addEventListener('click', function() {
+            if (currentUser) {
+                // إزالة المستخدم من قاعدة البيانات
+                database.ref('users/' + currentUser.id).remove();
+                currentUser = null;
+            }
+            
+            // عرض صفحة تسجيل الدخول
+            showLoginPage();
+            
+            showNotification('تم تسجيل الخروج', 'info');
+        });
+
+        // إرسال رسالة
+        sendBtn.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        function sendMessage() {
+            const messageText = messageInput.value.trim();
+            
+            if (!messageText) return;
+            
+            const message = {
+                userId: currentUser.id,
+                username: currentUser.username,
+                avatar: currentUser.avatar,
+                text: messageText,
+                timestamp: Date.now()
+            };
+            
+            // حفظ الرسالة في قاعدة البيانات
+            database.ref('messages').push(message);
+            
+            // مسح حقل الإدخال
+            messageInput.value = '';
+        }
+
+        function loadMessages() {
+            // مسح الرسائل الحالية
+            chatMessages.innerHTML = '';
+            
+            // استماع للرسائل الجديدة
+            database.ref('messages').on('child_added', function(snapshot) {
+                const message = snapshot.val();
+                displayMessage(message);
+            });
+        }
+
+        function displayMessage(message) {
+            const messageElement = document.createElement('div');
+            messageElement.classList.add('message');
+            
+            // تحديد ما إذا كانت الرسالة للمستخدم الحالي
+            if (message.userId === currentUser.id) {
+                messageElement.classList.add('own');
+            }
+            
+            const avatarElement = document.createElement('img');
+            avatarElement.src = message.avatar;
+            avatarElement.alt = message.username;
+            avatarElement.classList.add('message-avatar');
+            
+            const contentElement = document.createElement('div');
+            contentElement.classList.add('message-content');
+            
+            const textElement = document.createElement('p');
+            textElement.textContent = message.text;
+            
+            const infoElement = document.createElement('div');
+            infoElement.classList.add('message-info');
+            
+            const usernameElement = document.createElement('span');
+            usernameElement.textContent = message.username;
+            
+            const timeElement = document.createElement('span');
+            timeElement.textContent = formatTime(message.timestamp);
+            
+            infoElement.appendChild(usernameElement);
+            infoElement.appendChild(document.createTextNode(' • '));
+            infoElement.appendChild(timeElement);
+            
+            contentElement.appendChild(textElement);
+            contentElement.appendChild(infoElement);
+            
+            messageElement.appendChild(avatarElement);
+            messageElement.appendChild(contentElement);
+            
+            chatMessages.appendChild(messageElement);
+            
+            // التمرير إلى أسفل الرسائل
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function updateOnlineUsers() {
+            // استماع للمستخدمين المتصلين
+            database.ref('users').on('value', function(snapshot) {
+                const users = snapshot.val();
+                onlineUsersList.innerHTML = '';
+                
+                if (users) {
+                    Object.keys(users).forEach(userId => {
+                        const user = users[userId];
+                        
+                        const userElement = document.createElement('div');
+                        userElement.classList.add('online-user');
+                        
+                        const avatarElement = document.createElement('img');
+                        avatarElement.src = user.avatar;
+                        avatarElement.alt = user.username;
+                        avatarElement.classList.add('online-user-avatar');
+                        
+                        const nameElement = document.createElement('div');
+                        nameElement.classList.add('online-user-name');
+                        nameElement.textContent = user.username;
+                        
+                        const statusElement = document.createElement('div');
+                        statusElement.classList.add('status-indicator');
+                        
+                        userElement.appendChild(avatarElement);
+                        userElement.appendChild(nameElement);
+                        userElement.appendChild(statusElement);
+                        
+                        onlineUsersList.appendChild(userElement);
+                    });
+                }
+            });
+        }
+
+        function showChatPage() {
+            loginPage.style.display = 'none';
+            chatPage.style.display = 'flex';
+            onlineUsers.style.display = 'block';
+            
+            // عرض معلومات المستخدم
+            usernameDisplay.textContent = currentUser.username;
+            userAvatar.src = currentUser.avatar;
+        }
+
+        function showLoginPage() {
+            loginPage.style.display = 'block';
+            chatPage.style.display = 'none';
+            onlineUsers.style.display = 'none';
+            
+            // مسح البيانات
+            usernameInput.value = '';
+            avatarOptions.forEach(opt => opt.classList.remove('selected'));
+            selectedAvatar = null;
+        }
+
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            const hours = date.getHours().toString().padStart(2, '0');
+            const minutes = date.getMinutes().toString().padStart(2, '0');
+            return `${hours}:${minutes}`;
+        }
+
+        function showNotification(message, type) {
+            notification.textContent = message;
+            notification.className = 'notification ' + type;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        // إغلاق اتصال Firebase عند إغلاق الصفحة
+        window.addEventListener('beforeunload', function() {
+            if (currentUser) {
+                database.ref('users/' + currentUser.id).remove();
+            }
+        });
+    </script>
+</body>
+</html>
